@@ -13,12 +13,16 @@ import (
 
 func TestConversationCompletionRequiresConfirmedStableAnswer(t *testing.T) {
 	for _, operation := range []string{"ask", "detail", "await"} {
-		for _, scenario := range []string{"growing", "unconfirmed", "observation_error", "complete"} {
+		for _, scenario := range []string{"growing", "unconfirmed", "observation_error", "complete", "provider_error", "partial_provider_message", "quotes_error"} {
 			t.Run(operation+"/"+scenario, func(t *testing.T) {
 				const id = "abcdefghijklmnop"
 				const prompt = "Synthetic completion contract"
 				partial := strings.Repeat("x", 1877)
 				full := strings.Repeat("x", 2988) + " COMPLETE_FINAL_MARKER"
+				const providerMessage = "I seem to be encountering an error. Can I try something else for you?"
+				if scenario == "quotes_error" {
+					full = `Gemini displayed "` + providerMessage + `" before retrying.`
+				}
 				client := testsupport.NewBrowser("user-page")
 				reads := 0
 				client.Evaluate = func(expression string, b *testsupport.Browser) (any, error) {
@@ -36,7 +40,13 @@ func TestConversationCompletionRequiresConfirmedStableAnswer(t *testing.T) {
 						// Acknowledgement is not a completion observation.
 						if strings.Contains(expression, `const expected = "abcdefghijklmnop"`) {
 							reads++
-							ready = scenario == "growing" || scenario == "complete" || scenario == "observation_error"
+							ready = scenario != "unconfirmed" && scenario != "partial_provider_message"
+							if scenario == "provider_error" || scenario == "partial_provider_message" {
+								text = providerMessage
+							}
+							if scenario == "quotes_error" {
+								text = full
+							}
 							if scenario == "complete" || scenario == "growing" && reads > 1 {
 								text = full
 							}
@@ -74,17 +84,27 @@ func TestConversationCompletionRequiresConfirmedStableAnswer(t *testing.T) {
 					}
 				}
 				want := webagent.StateIncomplete
-				if scenario == "growing" || scenario == "complete" {
+				if scenario == "growing" || scenario == "complete" || scenario == "quotes_error" {
 					want = webagent.StateTerminal
 				}
-				var text string
+				var text, completionState string
 				if data, ok := result.Data.(AskData); ok {
-					text = data.Text
+					text, completionState = data.Text, data.CompletionState
 				}
 				if data, ok := result.Data.(ConversationDetailData); ok {
-					text = data.Text
+					text, completionState = data.Text, data.CompletionState
 				}
-				if !result.OK || result.State != want || want == webagent.StateTerminal && text != full {
+				if err := result.Validate(); err != nil {
+					t.Fatalf("invalid result: %v", err)
+				}
+				if scenario == "provider_error" {
+					if result.OK || result.State != webagent.StateFailed || result.Error == nil ||
+						result.Error.Code != renderedProviderErrorCode || result.Error.RetrySafe ||
+						result.Error.Message != providerMessage || completionState != "provider_error" ||
+						text != "" || reads < 2 {
+						t.Fatalf("provider failure lost: %+v", result)
+					}
+				} else if !result.OK || result.State != want || want == webagent.StateTerminal && text != full {
 					t.Fatalf("state=%s want=%s text_length=%d want=%d reads=%d error=%+v", result.State, want, len(text), len(full), reads, result.Error)
 				}
 				if want == webagent.StateTerminal && reads < 2 {

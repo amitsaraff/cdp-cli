@@ -643,7 +643,8 @@ func readConversation(
 			terminal = terminal && pollErr == nil
 			if terminal {
 				data.Text = strings.TrimSpace(observation.Text)
-				if config.CopyMarkdown {
+				providerFailed := renderedProviderError(data.Text)
+				if config.CopyMarkdown && !providerFailed {
 					expression, err := renderedDetailExpression(conversationID, &observation)
 					var markdown string
 					if err == nil {
@@ -672,6 +673,15 @@ func readConversation(
 						"Gemini exact conversation terminal state could not be persisted",
 						data,
 					)
+				}
+				if providerFailed {
+					message := data.Text
+					data.Text = ""
+					data.CompletionState = "provider_error"
+					result := readFailure(runID, config, operation, webagent.StageObserveTerminal,
+						target, pending, conversation, renderedProviderErrorCode, "provider", message, data)
+					result.Error.RetrySafe = false
+					return result
 				}
 				return operationSuccess(
 					runID, config.BuildCommit, operation,

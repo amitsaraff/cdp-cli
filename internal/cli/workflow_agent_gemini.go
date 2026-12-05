@@ -199,8 +199,8 @@ func (a *app) newWorkflowAgentGeminiAskCommand() *cobra.Command {
 		Short: "Submit one exact visible Gemini request",
 		Long: "Open one fresh headed tab, verify the visible mode, submit the exact prompt with one Send, read the rendered answer, " +
 			"preserve the observed conversation ID, and close only that tab. " +
-			"Terminal readback requires idle answer content, a ready Copy control, and consecutive matching snapshots; otherwise use the retained conversation to await completion. Repeat --file to upload current accepted document or code files in one batch and verify processing before Send. Use --mode with the current picker label (for example Flash or Pro); unavailable or unverified selection stops before Send.",
-		Example: "  cdp workflow agent gemini ask 'Review this design.' --mode Flash --json\n" +
+			"Terminal readback requires idle answer content, a ready Copy control, and consecutive matching snapshots; otherwise use the retained conversation to await completion. A confirmed Gemini error reply returns gemini_provider_reply_error. Repeat --file to upload current accepted document or code files in one batch and verify processing before Send. Use --mode with the current picker label (for example Hydrogen or Neon); unavailable or unverified selection stops before Send.",
+		Example: "  cdp workflow agent gemini ask 'Review this design.' --mode Hydrogen --json\n" +
 			"  cdp workflow agent gemini ask 'Review the attached code.' --file ./main.go --json\n" +
 			"  printf '%s' 'Review this diff.' | cdp workflow agent gemini ask --stdin --json",
 		Args: cobra.MaximumNArgs(1),
@@ -273,7 +273,7 @@ func (a *app) newWorkflowAgentGeminiAskCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringArrayVar(&filePaths, "file", nil, "attach a readable document or code file accepted by the current upload menu; repeat for one batch")
-	cmd.Flags().StringVar(&mode, "mode", "", "select and verify a current Gemini picker mode before Send (for example Flash or Pro)")
+	cmd.Flags().StringVar(&mode, "mode", "", "select and verify a current Gemini picker mode before Send (for example Hydrogen or Neon)")
 	cmd.Flags().BoolVar(&stdin, "stdin", false, "read the exact prompt from stdin")
 	return cmd
 }

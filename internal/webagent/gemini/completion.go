@@ -18,3 +18,19 @@ func (c *answerCompletion) observe(observation detailObservation, conversationID
 	c.text, c.count = observation.Text, observation.AnswerCount
 	return confirmed
 }
+
+const renderedProviderErrorCode = "gemini_provider_reply_error"
+
+// The Gemini UI renders these provider failures as completed model responses.
+// Match whole, known messages so quoting part of an error in an answer stays valid.
+func renderedProviderError(text string) bool {
+	text = strings.Join(strings.Fields(strings.ReplaceAll(text, "’", "'")), " ")
+	switch text {
+	case "Sorry, something went wrong. Please try your request again.",
+		"I seem to be encountering an error. Can I try something else for you?",
+		"I'm having a hard time fulfilling your request. Can I help you with something else instead?":
+		return true
+	default:
+		return false
+	}
+}

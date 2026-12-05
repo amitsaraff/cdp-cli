@@ -413,6 +413,14 @@ func Ask(ctx context.Context, config AskConfig, prompt string) webagent.Result {
 						"", data, cleanupCommands(runID, pending),
 					)
 				}
+				if renderedProviderError(data.Text) {
+					message := data.Text
+					data.Text = ""
+					data.CompletionState = "provider_error"
+					return askFailure(runID, config, webagent.StageObserveTerminal,
+						target, pending, action, conversation,
+						renderedProviderErrorCode, "provider", message, "", data, nil)
+				}
 				return operationSuccess(
 					runID, config.BuildCommit, webagent.OperationAsk,
 					webagent.StateTerminal, webagent.StageObserveTerminal,

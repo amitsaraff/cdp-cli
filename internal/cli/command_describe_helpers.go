@@ -1072,7 +1072,7 @@ func commandExamples(path string) []string {
 		"cdp workflow agent gemini doctor --json",
 	}
 	examples["cdp workflow agent gemini ask"] = []string{
-		"cdp workflow agent gemini ask 'Review this design.' --mode Flash --json",
+		"cdp workflow agent gemini ask 'Review this design.' --mode Hydrogen --json",
 		"cdp workflow agent gemini ask 'Review the attached code.' --file ./main.go --json",
 		"printf '%s' 'Review this diff.' | cdp workflow agent gemini ask --stdin --json",
 	}

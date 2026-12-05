@@ -198,7 +198,7 @@ func schemaCatalog() map[string]schemaInfo {
 			Fields: []schemaField{
 				{Name: "schema_version", Type: "string", Required: true, Description: "Currently gemini-ask/v1."},
 				{Name: "text", Type: "string", Required: true, Description: "Terminal rendered answer from the exact owned conversation."},
-				{Name: "completion_state", Type: "string", Required: true, Description: "Whether submission and terminal readback completed."},
+				{Name: "completion_state", Type: "string", Required: true, Description: "Submission and readback state; provider_error identifies a confirmed error reply."},
 				{Name: "current_mode", Type: "string", Required: false, Description: "Live mode verified before Send."},
 				{Name: "input_attachments", Type: "array<object>", Required: false, Description: "Name, size, assignment_attempts, assignment_outcome (not_attempted/confirmed/unknown), and processing_complete for each file. Assignment is never retried."},
 				{Name: "metadata", Type: "object", Required: true, Description: "Readiness, prompt identity, and answer-readback evidence. Attachment preparation failures include attachment_input with stage, safe menu counts, and accepted extensions when observed."},

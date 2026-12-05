@@ -382,7 +382,7 @@ grep -q -- '--mode string' <<<"$gemini_ask_help"
 grep -q -- '--file stringArray' <<<"$gemini_ask_help"
 "$binary" describe --command "workflow agent gemini ask" --json | jq -e '.ok == true and (.commands.flags[] | select(.name == "file" and .type == "stringArray")) and (.commands.examples | any(contains("--file ./main.go")))' >/dev/null
 "$binary" schema gemini-ask --json | jq -e '.ok == true and (.schema.fields | map(.name) | index("input_attachments"))' >/dev/null
-"$binary" describe --command "workflow agent gemini ask" --json | jq -e '.ok == true and (.commands.flags[] | select(.name == "mode" and .type == "string")) and (.commands.examples | any(contains("--mode Flash")))' >/dev/null
+"$binary" describe --command "workflow agent gemini ask" --json | jq -e '.ok == true and (.commands.flags[] | select(.name == "mode" and .type == "string")) and (.commands.examples | any(contains("--mode Hydrogen")))' >/dev/null
 claude_ask_help="$("$binary" workflow agent claude ask --help)"
 grep -q -- '--file stringArray' <<<"$claude_ask_help"
 "$binary" describe --command "workflow agent claude ask" --json | jq -e '.ok == true and (.commands.flags[] | select(.name == "file" and .type == "stringArray"))' >/dev/null

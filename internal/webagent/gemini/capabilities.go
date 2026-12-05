@@ -259,6 +259,8 @@ const modePickerDOM = `
   const modeOptions = Array.from(menu?.querySelectorAll('[role=option],[role=menuitemradio],[role=menuitem]') || [])
     .filter(element => element.closest('[role=menu],[role=listbox]') === menu &&
       (!element.hasAttribute('aria-haspopup') || element.getAttribute('aria-haspopup') === 'false') &&
+      !element.hasAttribute('disabled') && element.getAttribute('aria-disabled') !== 'true' &&
+      !element.getAttribute('data-test-id')?.startsWith('bard-mode-option-upsell') &&
       visible(element));
 `
 
